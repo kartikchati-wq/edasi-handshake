@@ -178,37 +178,86 @@ aside.sum p{font-size:13px;color:var(--ink-2);margin:16px 0 0}
   nav.toc{display:none}
   .nsintro{grid-template-columns:minmax(0,1fr) 260px;gap:40px}
 }
+/* === PHONE: one column, jump chips on top, live summary docked at the bottom === */
+.jump,.mbar,.st-s,.gives-m{display:none}
 @media (max-width:760px){
   body{font-size:16px}
-  .top-inner{padding:14px 20px;gap:14px;flex-wrap:wrap}
+  .top-inner{padding:12px 20px;gap:14px}
+  .top svg.logo{height:24px}
+  .top .who{font-size:14px}
   .top .status{font-size:13px;padding:5px 12px 5px 8px}
-  .tabs-inner{padding:0 20px;overflow-x:auto}
-  .tab{margin-right:18px;white-space:nowrap}
+  .st-l{display:none}.st-s{display:inline}
+  .tabs-inner{padding:0 20px;gap:0}
+  .tab{flex:1;margin:0;padding:14px 0 11px;text-align:center;font-size:15px}
   .tab .when{display:none}
-  .wrap,.nsintro{grid-template-columns:minmax(0,1fr);padding:28px 20px 64px;gap:32px}
-  aside.sum{position:static}
+
+  .jump{display:flex;gap:8px;overflow-x:auto;position:sticky;top:0;z-index:5;background:var(--white);padding:10px 20px;border-bottom:1px solid var(--gray-light);scrollbar-width:none}
+  .jump::-webkit-scrollbar{display:none}
+  .jump a{flex:none;text-decoration:none;font-size:14px;font-weight:600;padding:7px 13px;border:1.5px solid var(--black);border-radius:999px;min-height:36px;display:inline-flex;align-items:center}
+  .jump a.on{background:var(--black);color:var(--white)}
+  main section{scroll-margin-top:72px;padding:0 0 36px;margin:0 0 36px}
+
+  .wrap,.nsintro{grid-template-columns:minmax(0,1fr);padding:24px 20px 120px;gap:0}
+  aside.sum{display:none}
+  .title{margin-bottom:28px}
   .title h1{font-size:40px}
-  section h2{font-size:28px}
-  .outcomes,.tally{grid-template-columns:minmax(0,1fr);gap:18px}
-  .seg button{padding:12px 10px;min-height:72px}
+  .title p{font-size:16px}
+  section h2{font-size:26px}
+  .lede{font-size:15px;margin-bottom:20px}
+
+  .outcomes{grid-template-columns:minmax(0,1fr);gap:0}
+  .outcome{padding:14px 0;border-top:1px solid var(--gray)}
+  .outcome h3{font-size:19px;margin-bottom:4px}
+  .outcome p{font-size:15px}
+
+  .seg button{padding:12px 10px;min-height:68px}
   .seg .lvl{font-size:16px}
   .seg .hrs{font-size:13px}
-  .mod{grid-template-columns:52px minmax(0,1fr);gap:12px}
-  .mod .h{grid-column:2;text-align:left}
-  .mod .gives{grid-template-columns:minmax(0,1fr);gap:10px}
-  .glossary dl{grid-template-columns:minmax(0,1fr);gap:4px}
-  .glossary dd{margin-bottom:10px}
-  .people{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .dates td:first-child{width:96px}
+  .tally{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:18px}
+  .tally div{font-size:13px;line-height:1.3}
+  .tally b{font-size:26px}
+
+  .lines{display:none}
+  .mod{grid-template-columns:52px minmax(0,1fr) auto;gap:12px;padding:16px 0}
+  .mod h3{font-size:16px}
+  .mod .when{font-size:13px;margin-bottom:0}
+  .mod .gives{display:none}
+  .gives-m{display:grid;gap:8px;margin-top:10px}
+  .gives-m span{display:block;font-size:13px;font-weight:600;color:var(--ink-2)}
+  .mod .h{font-size:17px}
+  .mod details{margin-top:6px}
+  .core{font-size:11px;line-height:1.2;padding-top:4px}
+  .core svg{width:20px;height:20px}
+  .glossary{padding:12px 16px}
+  .glossary dl{grid-template-columns:minmax(0,1fr);gap:2px}
+  .glossary dd{margin-bottom:12px;color:var(--ink-2)}
+
+  .people{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:24px}
+  .dates{font-size:14px}
+  .dates td:first-child{width:84px}
   .dates td:last-child{display:none}
-  .routes{grid-template-columns:minmax(0,1fr)}
-  .route dl{grid-template-columns:90px minmax(0,1fr)}
-  .cardwrap{padding:28px 20px 64px}
+  .actions .btn{flex:1 1 100%;justify-content:center}
+
+  .steps li{grid-template-columns:96px minmax(0,1fr);gap:12px;font-size:15px}
+  .agree{padding:20px}
+
+  .routes{grid-template-columns:minmax(0,1fr);gap:16px}
+  .route{padding:20px}
+  .route h3{font-size:24px}
+  .route dl{grid-template-columns:84px minmax(0,1fr);font-size:14px}
+
+  .cardwrap{padding:20px 20px 64px}
   .card-head{flex-direction:column;align-items:flex-start;padding:22px}
-  .card-head h1{font-size:32px}
+  .card-head h1{font-size:30px}
   .card-head .meta{text-align:left}
   .card-body{grid-template-columns:minmax(0,1fr)}
-  .card-body div{padding:18px 22px;border-right:0!important}
+  .card-body div{padding:16px 22px;border-right:0!important}
+
+  .mbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:10;align-items:center;gap:14px;background:var(--black);color:var(--white);padding:12px 20px calc(12px + env(safe-area-inset-bottom))}
+  .mbar b{font-family:var(--head);font-weight:400;font-size:28px;line-height:1}
+  .mbar .sub{font-size:13px;line-height:1.3;color:#D9D5D5}
+  .mbar .btn{margin-left:auto;min-height:44px;padding:10px 16px;background:var(--purple);color:var(--black);border-color:var(--purple)}
+  .mbar .btn:hover{background:var(--purple)}
 }
 </style>
 </head>
@@ -218,7 +267,7 @@ aside.sum p{font-size:13px;color:var(--ink-2);margin:16px 0 0}
   <div class="top-inner">
     <svg class="logo" viewBox="0 0 1152 400" role="img" aria-label="EKA"><path d="M752.0 161.5 L745.0 175.5 L740.0 196.0 L740.0 399.5 L796.5 399.5 L797.0 302.5 L1093.5 302.5 L1094.0 399.5 L1151.0 399.5 L1151.0 204.0 L1150.5 195.0 L1148.5 185.0 L1143.5 170.5 L1139.5 163.0 L1130.0 150.0 L974.0 0.0 L916.5 0.0 L764.5 146.0Z M798.5 201.0 L799.5 197.5 L804.5 189.0 L947.0 52.5 L1089.5 189.5 L1093.0 195.0 L1095.5 204.0 L1095.5 244.5 L1094.5 245.5 L799.0 245.5 L798.0 244.5Z M400.0 0.0 L400.0 399.5 L456.5 399.5 L456.5 229.5 L457.5 228.5 L514.5 228.5 L531.5 227.5 L535.5 226.5 L539.0 227.0 L621.0 399.0 L685.0 399.5 L595.5 212.0 L626.5 196.5 L652.5 178.5 L663.0 169.5 L678.5 154.0 L689.5 141.0 L701.5 124.0 L710.5 108.5 L718.5 92.0 L727.5 67.0 L734.5 35.5 L736.5 17.0 L736.5 0.0 L680.0 0.0 L680.0 8.5 L678.0 27.5 L674.0 46.0 L669.0 61.5 L663.0 75.5 L656.0 88.5 L647.0 102.0 L635.5 116.0 L624.5 127.0 L612.5 137.0 L601.0 145.0 L585.0 154.0 L568.5 161.0 L552.5 166.0 L523.5 171.0 L457.5 171.0 L456.5 170.0 L456.5 0.0Z M0.0 0.0 L0.0 399.5 L342.5 399.5 L342.5 343.0 L58.0 343.0 L56.5 341.5 L56.5 229.5 L57.5 228.5 L302.5 228.0 L302.0 171.0 L57.5 171.0 L56.5 170.0 L56.5 58.0 L58.0 56.5 L342.5 56.5 L342.5 0.0Z" fill="#fff" fill-rule="evenodd"/></svg>
     <span class="who">LAETUS</span>
-    <span class="status"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Agreed on 2 October 2026</span>
+    <span class="status"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span class="st-l">Agreed on 2 October 2026</span><span class="st-s">Agreed 2 Oct</span></span>
   </div>
 </header>
 <div class="tabs"><div class="tabs-inner" role="tablist">
@@ -228,11 +277,15 @@ aside.sum p{font-size:13px;color:var(--ink-2);margin:16px 0 0}
 
 <!-- === VIEW: THE PLAN === -->
 <div class="view" id="v-plan">
+<nav class="jump" aria-label="Jump to a section">
+  <a href="#next">Next</a><a href="#time">Level</a><a href="#together">Modules</a><a href="#people">Dates</a><a href="#after">After</a>
+</nav>
+<div class="mbar" aria-live="polite"><div><b id="m-total">31.5 h</b></div><div class="sub"><span id="m-level">Standard</span>, <span id="m-meet">8</span> meetings<br>with the students</div><a class="btn" href="#time">Change</a></div>
 <div class="wrap">
   <nav class="toc" aria-label="Sections">
     <ol>
       <li><a href="#next">What could come next</a></li>
-      <li><a href="#time">Your time</a></li>
+      <li><a href="#time">Your engagement</a></li>
       <li><a href="#together">What we'll do together</a></li>
       <li><a href="#people">People and dates</a></li>
       <li><a href="#after">After the course</a></li>
@@ -364,6 +417,7 @@ aside.sum p{font-size:13px;color:var(--ink-2);margin:16px 0 0}
 
 <!-- === VIEW: NEXT STEPS === -->
 <div class="view" id="v-next" hidden>
+  <div class="mbar"><div class="sub">Your decision by 27 Jan<br><span id="m-picked" style="color:#fff;font-weight:600">Pilot it</span></div><button class="btn" type="button">Send my answer</button></div>
   <div class="nsintro">
     <main>
       <div class="title">
@@ -444,11 +498,11 @@ function render(){
     const li = document.createElement('li');
     li.className = 'mod' + (isOn ? '' : ' off');
     li.innerHTML = `
-      ${m.locked ? `<span class="core"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Always on</span>` : `<button class="switch" role="switch" aria-checked="${isOn}" aria-label="${m.name}"></button>`}
+      ${m.locked ? `<span class="core"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>Always on</span></span>` : `<button class="switch" role="switch" aria-checked="${isOn}" aria-label="${m.name}"></button>`}
       <div><h3>${m.name}</h3><div class="when">${m.when}</div>
         <div class="gives"><div><span>You get</span>${m.you}</div><div><span>Students get</span>${m.them}</div></div>
         ${m.other ? `<div class="other">${m.other}</div>` : ''}
-        <details><summary>What happens</summary><p>${m.desc}</p></details>
+        <details><summary>What happens</summary><p>${m.desc}</p><div class="gives-m"><div><span>You get</span>${m.you}</div><div><span>Students get</span>${m.them}</div></div></details>
         ${m.card ? `<div class="rolecard" role="link" tabindex="0" onclick="showView('card')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3.5" width="16" height="17" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>See the role card</div>` : ''}
       </div>
       <div class="h">${m.h[level] ? fmt(m.h[level]) + ' h' : (isOn ? '0 h' : '')}</div>`;
@@ -463,6 +517,7 @@ function render(){
   set('t-week', fmt(perWeek) + ' h'); set('t-meet', meets); set('s-meet', meets);
   set('s-course', fmt(course) + ' h'); set('s-mods', on + ' of ' + MODS.length);
   set('s-level', level[0].toUpperCase() + level.slice(1));
+  set('m-total', fmt(total) + ' h'); set('m-meet', meets); set('m-level', level[0].toUpperCase() + level.slice(1));
   const offNames = MODS.filter(m => !state[m.id]).map(m => m.name.toLowerCase());
   const ch = document.getElementById('changes');
   ch.textContent = level === 'light' ? `At Light you have one sprint day instead of two, and ${offNames.join(' and ')} stay off. You meet the students ${meets} times.`
@@ -512,8 +567,12 @@ document.querySelectorAll('.route .pick').forEach(g => g.querySelectorAll('butto
   g.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', 'false'));
   b.setAttribute('aria-pressed', String(!was));
   const picked = [...document.querySelectorAll('.route')].filter(r => r.querySelector('.pick button[aria-pressed="true"]') && r.querySelector('.pick button').getAttribute('aria-pressed') === 'true').map(r => r.querySelector('h3').textContent);
-  document.getElementById('n-picked').textContent = picked.length ? picked.join(', ') : 'Nothing yet';
+  document.getElementById('n-picked').textContent = document.getElementById('m-picked').textContent = picked.length ? picked.join(', ') : 'Nothing yet';
 })));
+/* phone: mark the chip of the section on screen */
+const chips = [...document.querySelectorAll('.jump a')];
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) chips.forEach(c => c.classList.toggle('on', c.getAttribute('href') === '#' + e.target.id)); }), {rootMargin:'-30% 0px -60% 0px'});
+document.querySelectorAll('main section').forEach(sec => io.observe(sec));
 /* deep link for screenshots: ?level=light|standard|deep&view=next */
 const q = new URLSearchParams(location.search);
 setLevel(q.get('level') || 'standard');
