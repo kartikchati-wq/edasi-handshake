@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Handshake: Dr. Liisa's department and EKA Service Design</title>
+<meta name="claude:search" content="A clickable prototype of the Handshake, a one-page engagement plan a LAETUS partner agrees with an EKA lecturer before a student course starts. The viewer picks how much time the partner can give, switches course modules on and off, sees hours and meeting dates update, opens a sprint-day role card, and reviews next-step options after the course. Purple, black and white, set in the EKA brand fonts, like a booking or onboarding plan.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/libre-franklin@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/libre-franklin@5/600.css">
+<style>
+/* === TOKENS: EKA brand, purple as the event colour === */
+:root{
+  --purple:#CD64FF; --purple-tint:#F5E3FF; --black:#000; --white:#fff;
+  --gray:#BEB9B9; --gray-light:#EFEDED; --ink-2:#4A4747;
+  --head:'EKA-Absolution','EKA Absolution','Libre Franklin',sans-serif;
+  --body:'FranklinGothic URW','Franklin Gothic URW','Libre Franklin',sans-serif;
+  --ease:cubic-bezier(.16,1,.3,1);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+body{margin:0;color-scheme:light;font-family:var(--body);font-size:17px;line-height:1.55;color:var(--black);background:var(--white)}
+::selection{background:var(--purple);color:var(--black)}
+:focus-visible{outline:3px solid var(--black);outline-offset:3px}
+a{color:inherit;text-underline-offset:4px}
+h1,h2,h3{font-family:var(--head);font-weight:400;text-transform:uppercase;margin:0;letter-spacing:0}
+button{font:inherit;color:inherit;cursor:pointer}
+
+/* === SHELL === */
+.top{background:var(--purple);color:var(--black)}
+.top-inner{max-width:1280px;margin:0 auto;padding:22px 40px;display:flex;align-items:center;gap:28px}
+.top svg.logo{height:30px;width:auto;display:block}
+.top .who{font-weight:600;font-size:15px}
+.top .status{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600;background:var(--black);color:var(--white);padding:7px 14px 7px 10px;border-radius:999px}
+.tabs{border-bottom:1px solid var(--gray)}
+.tabs-inner{max-width:1280px;margin:0 auto;padding:0 40px;display:flex;gap:4px}
+.tab{background:none;border:0;border-bottom:3px solid transparent;padding:16px 4px 13px;margin-right:28px;font-weight:600;font-size:16px;color:var(--ink-2)}
+.tab[aria-selected="true"]{color:var(--black);border-color:var(--black)}
+.tab .when{font-weight:400;color:var(--ink-2);margin-left:6px}
+
+.wrap{max-width:1280px;margin:0 auto;padding:48px 40px 96px;display:grid;grid-template-columns:220px minmax(0,1fr) 300px;gap:56px}
+nav.toc{position:sticky;top:24px;align-self:start}
+nav.toc ol{list-style:none;margin:0;padding:0;counter-reset:s}
+nav.toc li{counter-increment:s}
+nav.toc a{display:flex;gap:12px;padding:9px 0;text-decoration:none;color:var(--ink-2);font-size:15px;border-top:1px solid var(--gray-light)}
+nav.toc a::before{content:counter(s);font-family:var(--head);color:var(--black);min-width:14px}
+nav.toc a:hover{color:var(--black)}
+
+main section{padding:0 0 56px;margin:0 0 56px;border-bottom:1px solid var(--gray)}
+main section:last-child{border-bottom:0}
+.title{margin-bottom:40px}
+.title h1{font-size:64px;line-height:1}
+.title p{margin:16px 0 0;font-size:19px;max-width:62ch}
+section h2{font-size:34px;line-height:1.05;margin-bottom:10px}
+.lede{color:var(--ink-2);max-width:62ch;margin:0 0 28px}
+
+/* === 1 WHAT COULD COME NEXT === */
+.outcomes{display:grid;grid-template-columns:repeat(3,1fr);gap:28px}
+.outcome{border-top:2px solid var(--black);padding-top:16px}
+.outcome h3{font-size:22px;margin-bottom:8px}
+.outcome p{margin:0;font-size:16px}
+.note{margin-top:24px;display:flex;gap:10px;align-items:flex-start;font-size:15px;color:var(--ink-2)}
+
+/* === 2 YOUR TIME === */
+.seg{display:grid;grid-template-columns:repeat(3,1fr);border:2px solid var(--black);border-radius:10px;overflow:hidden}
+.seg button{background:var(--white);border:0;border-left:2px solid var(--black);padding:16px 18px;text-align:left;min-height:84px;transition:background .25s var(--ease)}
+.seg button:first-child{border-left:0}
+.seg button:hover{background:var(--gray-light)}
+.seg button[aria-pressed="true"]{background:var(--purple)}
+.seg .lvl{display:flex;align-items:center;gap:8px;font-weight:600;font-size:18px}
+.seg .lvl svg{display:none}
+.seg button[aria-pressed="true"] .lvl svg{display:block}
+.seg .hrs{font-size:15px}
+.tally{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:22px}
+.tally div{font-size:15px;color:var(--ink-2)}
+.tally b{display:block;font-family:var(--head);font-weight:400;font-size:34px;color:var(--black);line-height:1.1}
+.changes{margin:18px 0 0;padding:14px 16px;background:var(--gray-light);border-radius:8px;font-size:15px}
+.changes:empty{display:none}
+
+/* === 3 MODULES === */
+.lines{width:100%;height:auto;display:block;margin:4px 0 28px}
+.mods{list-style:none;margin:0;padding:0}
+.mod{display:grid;grid-template-columns:56px minmax(0,1fr) 64px;gap:18px;padding:18px 0;border-top:1px solid var(--gray)}
+.mod:last-child{border-bottom:1px solid var(--gray)}
+.mod h3{font-family:var(--body);text-transform:none;font-weight:600;font-size:18px;margin:0 0 2px}
+.mod .when{font-size:14px;color:var(--ink-2);margin-bottom:8px}
+.mod .gives{display:grid;grid-template-columns:1fr 1fr;gap:20px;font-size:15px}
+.mod .gives span{display:block;font-size:13px;font-weight:600;color:var(--ink-2)}
+.mod .h{font-family:var(--head);font-size:20px;text-align:right}
+.mod.off h3,.mod.off .gives,.mod.off .h{color:#8A8585}
+.mod .other{font-size:13px;color:var(--ink-2);margin-top:6px}
+.switch{width:52px;height:30px;border-radius:999px;border:2px solid var(--black);background:var(--white);position:relative;padding:0;margin-top:2px;transition:background .25s var(--ease)}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:var(--black);transition:transform .25s var(--ease)}
+.switch[aria-checked="true"]{background:var(--purple)}
+.switch[aria-checked="true"]::after{transform:translateX(22px)}
+.switch[disabled]{cursor:not-allowed;opacity:.55}
+.core{display:flex;flex-direction:column;align-items:flex-start;gap:2px;font-size:12px;font-weight:600;color:var(--ink-2);padding-top:4px}
+.rolecard{display:inline-flex;gap:6px;align-items:center;margin-top:10px;font-size:14px;font-weight:600}
+
+.mod details{margin-top:10px;font-size:15px}
+.mod summary,.glossary summary{cursor:pointer;font-weight:600;list-style:none;display:inline-flex;align-items:center;gap:8px;min-height:32px}
+.mod summary::-webkit-details-marker,.glossary summary::-webkit-details-marker{display:none}
+.mod summary::before,.glossary summary::before{content:"+";display:inline-grid;place-items:center;width:20px;height:20px;border:1.5px solid var(--black);border-radius:50%;font-size:14px;line-height:1}
+.mod details[open] summary::before,.glossary[open] summary::before{content:"\2212"}
+.mod details p{margin:6px 0 0;max-width:60ch;color:var(--ink-1,#111)}
+.mod summary:focus-visible,.glossary summary:focus-visible{outline:3px solid var(--purple);outline-offset:2px}
+.glossary{margin:0 0 24px;padding:16px 20px;border:2px solid var(--black);border-radius:12px;font-size:15px}
+.glossary dl{margin:14px 0 0;display:grid;grid-template-columns:minmax(150px,220px) 1fr;gap:10px 20px}
+.glossary dt{font-weight:600}
+.glossary dd{margin:0}
+
+/* === 4 PEOPLE AND DATES === */
+.people{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;margin-bottom:32px}
+.people div{border-top:2px solid var(--black);padding-top:10px;font-size:15px}
+.people span{display:block;color:var(--ink-2);font-size:13px}
+.dates{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
+.dates td{padding:11px 0;border-top:1px solid var(--gray);vertical-align:top}
+.dates td:first-child{width:150px;font-weight:600}
+.dates td:last-child{text-align:right;color:var(--ink-2)}
+.dates tr.off{display:none}
+.actions{display:flex;gap:14px;margin-top:24px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:10px;border-radius:8px;padding:13px 20px;font-weight:600;border:2px solid var(--black);background:var(--white);min-height:48px;text-decoration:none}
+.btn.primary{background:var(--black);color:var(--white)}
+.btn:hover{background:var(--gray-light)}
+.btn.primary:hover{background:#2a2a2a}
+
+/* === 5 AFTER THE COURSE === */
+.steps{list-style:none;margin:0;padding:0;position:relative}
+.steps li{display:grid;grid-template-columns:120px 1fr;gap:20px;padding:12px 0;border-top:1px solid var(--gray);font-size:16px}
+.steps li b{font-variant-numeric:tabular-nums}
+.private{display:flex;gap:10px;align-items:center;margin-top:20px;font-size:15px}
+.agree{margin-top:40px;padding:28px;border:2px solid var(--black);border-radius:12px}
+.agree h3{font-size:24px;margin-bottom:14px}
+.agree label{display:flex;gap:12px;align-items:center;padding:6px 0;font-size:16px}
+.agree input{width:22px;height:22px;accent-color:#000}
+
+/* === SUMMARY RAIL === */
+aside.sum{position:sticky;top:24px;align-self:start;border:2px solid var(--black);border-radius:12px;padding:22px}
+aside.sum h2{font-size:20px;margin-bottom:14px}
+aside.sum dl{margin:0;display:grid;grid-template-columns:1fr auto;row-gap:10px;font-size:15px}
+aside.sum dd{margin:0;font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+aside.sum .big{font-family:var(--head);font-size:44px;line-height:1;margin:6px 0 18px}
+aside.sum p{font-size:13px;color:var(--ink-2);margin:16px 0 0}
+
+/* === NEXT STEPS VIEW === */
+.view[hidden]{display:none}
+.cardwrap{max-width:1280px;margin:0 auto;padding:48px 40px 96px}
+.card{max-width:900px;border:2px solid var(--black);border-radius:14px;overflow:hidden}
+.card-head{background:var(--black);color:var(--white);padding:28px 32px;display:flex;justify-content:space-between;align-items:flex-end;gap:24px}
+.card-head h1{font-size:44px;line-height:1}
+.card-head p{margin:8px 0 0;font-size:17px}
+.card-head .meta{text-align:right;font-size:15px;line-height:1.5}
+.card-body{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.card-body div{padding:22px 32px;border-top:1px solid var(--gray)}
+.card-body div:nth-child(odd){border-right:1px solid var(--gray)}
+.card-body h3{font-family:var(--body);text-transform:none;font-weight:600;font-size:14px;color:var(--ink-2);margin:0 0 6px}
+.card-body p,.card-body ol{margin:0;font-size:17px}
+.card-body ol{padding-left:20px}
+.card-body .ask{grid-column:1 / -1;background:var(--purple);border-right:0!important}
+.card-body .ask h3{color:var(--black)}
+.back{background:none;border:0;padding:0 0 24px;font-weight:600;display:inline-flex;gap:8px;align-items:center}
+.routes{display:grid;grid-template-columns:repeat(2,1fr);gap:28px}
+.route{border:2px solid var(--black);border-radius:12px;padding:24px;display:flex;flex-direction:column}
+.route.close{border-style:dashed}
+.route h3{font-size:30px;margin-bottom:6px}
+.route .ben{font-weight:600;margin:0 0 14px}
+.route dl{margin:0 0 18px;display:grid;grid-template-columns:110px 1fr;row-gap:8px;font-size:15px}
+.route dt{color:var(--ink-2)}
+.route dd{margin:0}
+.route .pick{margin-top:auto;display:flex;gap:10px}
+.route .pick button{flex:1;min-height:46px;border-radius:8px;border:2px solid var(--black);background:var(--white);font-weight:600}
+.route .pick button[aria-pressed="true"]{background:var(--purple)}
+.nsintro{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:56px;max-width:1280px;margin:0 auto;padding:48px 40px 96px}
+
+/* === SMALL SCREENS (the deck's QR code opens this on phones) === */
+@media (max-width:1100px){
+  .wrap{grid-template-columns:minmax(0,1fr) 280px;gap:40px}
+  nav.toc{display:none}
+  .nsintro{grid-template-columns:minmax(0,1fr) 260px;gap:40px}
+}
+@media (max-width:760px){
+  body{font-size:16px}
+  .top-inner{padding:14px 20px;gap:14px;flex-wrap:wrap}
+  .top .status{font-size:13px;padding:5px 12px 5px 8px}
+  .tabs-inner{padding:0 20px;overflow-x:auto}
+  .tab{margin-right:18px;white-space:nowrap}
+  .tab .when{display:none}
+  .wrap,.nsintro{grid-template-columns:minmax(0,1fr);padding:28px 20px 64px;gap:32px}
+  aside.sum{position:static}
+  .title h1{font-size:40px}
+  section h2{font-size:28px}
+  .outcomes,.tally{grid-template-columns:minmax(0,1fr);gap:18px}
+  .seg button{padding:12px 10px;min-height:72px}
+  .seg .lvl{font-size:16px}
+  .seg .hrs{font-size:13px}
+  .mod{grid-template-columns:52px minmax(0,1fr);gap:12px}
+  .mod .h{grid-column:2;text-align:left}
+  .mod .gives{grid-template-columns:minmax(0,1fr);gap:10px}
+  .glossary dl{grid-template-columns:minmax(0,1fr);gap:4px}
+  .glossary dd{margin-bottom:10px}
+  .people{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .dates td:first-child{width:96px}
+  .dates td:last-child{display:none}
+  .routes{grid-template-columns:minmax(0,1fr)}
+  .route dl{grid-template-columns:90px minmax(0,1fr)}
+  .cardwrap{padding:28px 20px 64px}
+  .card-head{flex-direction:column;align-items:flex-start;padding:22px}
+  .card-head h1{font-size:32px}
+  .card-head .meta{text-align:left}
+  .card-body{grid-template-columns:minmax(0,1fr)}
+  .card-body div{padding:18px 22px;border-right:0!important}
+}
+</style>
+</head>
+<body>
+<!-- === HEADER === -->
+<header class="top">
+  <div class="top-inner">
+    <svg class="logo" viewBox="0 0 1152 400" role="img" aria-label="EKA"><path d="M752.0 161.5 L745.0 175.5 L740.0 196.0 L740.0 399.5 L796.5 399.5 L797.0 302.5 L1093.5 302.5 L1094.0 399.5 L1151.0 399.5 L1151.0 204.0 L1150.5 195.0 L1148.5 185.0 L1143.5 170.5 L1139.5 163.0 L1130.0 150.0 L974.0 0.0 L916.5 0.0 L764.5 146.0Z M798.5 201.0 L799.5 197.5 L804.5 189.0 L947.0 52.5 L1089.5 189.5 L1093.0 195.0 L1095.5 204.0 L1095.5 244.5 L1094.5 245.5 L799.0 245.5 L798.0 244.5Z M400.0 0.0 L400.0 399.5 L456.5 399.5 L456.5 229.5 L457.5 228.5 L514.5 228.5 L531.5 227.5 L535.5 226.5 L539.0 227.0 L621.0 399.0 L685.0 399.5 L595.5 212.0 L626.5 196.5 L652.5 178.5 L663.0 169.5 L678.5 154.0 L689.5 141.0 L701.5 124.0 L710.5 108.5 L718.5 92.0 L727.5 67.0 L734.5 35.5 L736.5 17.0 L736.5 0.0 L680.0 0.0 L680.0 8.5 L678.0 27.5 L674.0 46.0 L669.0 61.5 L663.0 75.5 L656.0 88.5 L647.0 102.0 L635.5 116.0 L624.5 127.0 L612.5 137.0 L601.0 145.0 L585.0 154.0 L568.5 161.0 L552.5 166.0 L523.5 171.0 L457.5 171.0 L456.5 170.0 L456.5 0.0Z M0.0 0.0 L0.0 399.5 L342.5 399.5 L342.5 343.0 L58.0 343.0 L56.5 341.5 L56.5 229.5 L57.5 228.5 L302.5 228.0 L302.0 171.0 L57.5 171.0 L56.5 170.0 L56.5 58.0 L58.0 56.5 L342.5 56.5 L342.5 0.0Z" fill="#fff" fill-rule="evenodd"/></svg>
+    <span class="who">LAETUS</span>
+    <span class="status"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Agreed on 2 October 2026</span>
+  </div>
+</header>
+<div class="tabs"><div class="tabs-inner" role="tablist">
+  <button class="tab" role="tab" aria-selected="true" data-view="plan">The plan</button>
+  <button class="tab" role="tab" aria-selected="false" data-view="next">Next steps <span class="when">with your Showcase invitation</span></button>
+</div></div>
+
+<!-- === VIEW: THE PLAN === -->
+<div class="view" id="v-plan">
+<div class="wrap">
+  <nav class="toc" aria-label="Sections">
+    <ol>
+      <li><a href="#next">What could come next</a></li>
+      <li><a href="#time">Your time</a></li>
+      <li><a href="#together">What we'll do together</a></li>
+      <li><a href="#people">People and dates</a></li>
+      <li><a href="#after">After the course</a></li>
+    </ol>
+  </nav>
+  <main>
+    <div class="title">
+      <h1>The Handshake</h1>
+      <p>Dr. Liisa's surgical department and EKA Service Design. 16 October to 10 December 2026, five student teams.</p>
+    </div>
+
+    <section id="next" aria-labelledby="h-next">
+      <h2 id="h-next">What could come next</h2>
+      <p class="lede">You heard about these at sign-up. Eight weeks with the same students can lead somewhere.</p>
+      <div class="outcomes">
+        <div class="outcome"><h3>Pilot it</h3><p>Students who know your department help you run a pilot. It counts as their placement.</p></div>
+        <div class="outcome"><h3>Build it</h3><p>An intern you already know, who designed the concept, helps your staff build it.</p></div>
+        <div class="outcome"><h3>Research it</h3><p>A student takes your topic into a thesis, with you as research partner.</p></div>
+      </div>
+      <p class="note"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.01"/></svg>Nothing to choose now. The options come with your Design Showcase invitation.</p>
+    </section>
+
+    <section id="time" aria-labelledby="h-time">
+      <h2 id="h-time">Choose your level of engagement</h2>
+      <p class="lede">How much time can your team give? Your level sets how many of the modules below you take part in. Every module is on by default; with less time, some switch off.</p>
+      <div class="seg" role="group" aria-label="Engagement level">
+        <button aria-pressed="false" data-level="light"><span class="lvl"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Light</span><span class="hrs">about 26 hours</span></button>
+        <button aria-pressed="true" data-level="standard"><span class="lvl"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Standard</span><span class="hrs">about 31 hours</span></button>
+        <button aria-pressed="false" data-level="deep"><span class="lvl"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Deep</span><span class="hrs">about 37 hours</span></button>
+      </div>
+      <div class="tally" aria-live="polite">
+        <div><b id="t-total">31.5 h</b>in total, set-up included</div>
+        <div><b id="t-week">1.8 h</b>more per week than a usual project</div>
+        <div><b id="t-meet">8</b>times you meet the students</div>
+      </div>
+      <p class="changes" id="changes"></p>
+    </section>
+
+    <section id="together" aria-labelledby="h-together">
+      <h2 id="h-together">What we'll do together</h2>
+      <p class="lede">Modules are the things you do with the students. Each vertical mark below is one of them, week by week. Open "What happens" on any module to see what it means for you.</p>
+      <details class="glossary">
+        <summary>All modules explained</summary>
+        <dl id="gloss"></dl>
+      </details>
+      <svg class="lines" id="lines" viewBox="0 0 760 150" role="img" aria-label="Course weeks with the moments you meet the students"></svg>
+      <ul class="mods" id="mods"></ul>
+    </section>
+
+    <section id="people" aria-labelledby="h-people">
+      <h2 id="h-people">People and dates</h2>
+      <div class="people">
+        <div><span>Your contact</span>Dr. Liisa</div>
+        <div><span>Decides on next steps</span>Dr. Liisa</div>
+        <div><span>Course lecturer</span>Joins every check-in</div>
+        <div><span>LAETUS</span>Helen</div>
+      </div>
+      <table class="dates" id="dates">
+        <tbody>
+          <tr data-mod="kickoff"><td>Fri 16 Oct</td><td>Kick-off at your department, 10:00 to 13:00</td><td>Your office</td></tr>
+          <tr data-mod="checkins"><td>Fri 30 Oct</td><td>Check-ins, 15 minutes per team</td><td>Online</td></tr>
+          <tr data-mod="sprint"><td>Fri 6 Nov</td><td>Sprint day one. Role card arrives on 4 Nov</td><td>EKA</td></tr>
+          <tr data-mod="halfway"><td>Fri 13 Nov</td><td>Mid-term, then the halfway talk</td><td>EKA</td></tr>
+          <tr data-mod="checkins"><td>Fri 13 Nov</td><td>Check-ins, 15 minutes per team</td><td>Online</td></tr>
+          <tr data-mod="sprint2"><td>Fri 20 Nov</td><td>Sprint day two. Role card arrives on 18 Nov</td><td>EKA</td></tr>
+          <tr data-mod="checkins"><td>Fri 27 Nov</td><td>Check-ins, 15 minutes per team</td><td>Online</td></tr>
+          <tr data-mod="checkins4"><td>Fri 4 Dec</td><td>Check-ins, 15 minutes per team</td><td>Online</td></tr>
+          <tr data-mod="home"><td>Thu 10 Dec</td><td>Bring it home: final presentations at your department</td><td>Your office</td></tr>
+        </tbody>
+      </table>
+      <div class="actions">
+        <a class="btn primary" href="#people" onclick="return false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Add all dates to my calendar</a>
+        <a class="btn" href="#people" onclick="return false">Book check-in times</a>
+      </div>
+    </section>
+
+    <section id="after" aria-labelledby="h-after">
+      <h2 id="h-after">After the course</h2>
+      <p class="lede">You decide in your own time. Nothing is announced in public.</p>
+      <ol class="steps">
+        <li><b>10 December</b><span>Final presentations at your department.</span></li>
+        <li><b>January</b><span>Your Design Showcase invitation brings the options: what each one means for you and who would take part.</span></li>
+        <li><b>27 January</b><span>You tell us your choice by the Design Showcase. Helen confirms it in writing.</span></li>
+      </ol>
+      <p class="private"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Only you, the lecturer and Helen see your answer.</p>
+      <div class="agree">
+        <h3>Agree this plan</h3>
+        <label><input type="checkbox" checked> Dr. Liisa, surgical department</label>
+        <label><input type="checkbox" checked> Course lecturer, EKA Service Design</label>
+      </div>
+    </section>
+  </main>
+
+  <aside class="sum" aria-label="Your plan at a glance">
+    <h2>Your plan</h2>
+    <div class="big" id="s-total">31.5 h</div>
+    <dl>
+      <dt>Level</dt><dd id="s-level">Standard</dd>
+      <dt>During the course</dt><dd id="s-course">23 h</dd>
+      <dt>Times you meet the students</dt><dd id="s-meet">8</dd>
+      <dt>Modules on</dt><dd id="s-mods">5 of 7</dd>
+    </dl>
+    <p>A usual LAETUS project takes a partner 11 to 25 hours, most of it before the course starts.</p>
+  </aside>
+</div>
+</div>
+
+<!-- === VIEW: ROLE CARD === -->
+<div class="view" id="v-card" hidden>
+  <div class="cardwrap">
+    <button class="back" type="button" onclick="showView('plan')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Back to the plan</button>
+    <article class="card">
+      <div class="card-head">
+        <div><h1>Your role on sprint day one</h1><p>Journey mapping: a patient's day before surgery</p></div>
+        <div class="meta">Fri 6 November<br>10:00 to 14:00<br>EKA, Põhja pst 7</div>
+      </div>
+      <div class="card-body">
+        <div><h3>Goal of the day</h3><p>Map one patient's day before surgery, step by step, and find where it gets stuck.</p></div>
+        <div><h3>The method, in plain words</h3><p>A journey map is a timeline of one person's day. Students put each step on the wall and mark where it goes wrong.</p></div>
+        <div class="ask"><h3>What we need from you</h3><ol><li>Check that the steps are in the right order.</li><li>Tell us what happens behind the scenes at each step.</li><li>Point to the step you think matters most.</li></ol></div>
+        <div><h3>What the students do</h3><p>Build the map in their teams and ask you questions as they go.</p></div>
+        <div><h3>What you take away</h3><p>A picture of the patient's day you can show hospital management.</p></div>
+        <div><h3>Bring, if you can</h3><p>Your ward's daily schedule.</p></div>
+        <div><h3>Questions before the day</h3><p>The course lecturer, by phone or at the next check-in.</p></div>
+      </div>
+    </article>
+  </div>
+</div>
+
+<!-- === VIEW: NEXT STEPS === -->
+<div class="view" id="v-next" hidden>
+  <div class="nsintro">
+    <main>
+      <div class="title">
+        <h1>Next steps</h1>
+        <p>Before surgery: a clearer day for patients and staff. You worked with these students for eight weeks. Here is what could happen now.</p>
+      </div>
+      <div class="routes">
+        <article class="route">
+          <h3>Pilot it</h3>
+          <p class="ben">Test the new pre-surgery day on your ward.</p>
+          <dl><dt>Who</dt><dd>Kadi and one teammate</dd><dt>When</dt><dd>February to March 2027</dd><dt>From you</dt><dd>A contact person and access to the ward</dd><dt>For them</dt><dd>Counts as Kadi's 72-hour placement</dd></dl>
+          <div class="pick"><button aria-pressed="true">I'm interested</button><button aria-pressed="false">Not for us</button></div>
+        </article>
+        <article class="route">
+          <h3>Build it</h3>
+          <p class="ben">Bring in an intern who designed it.</p>
+          <dl><dt>Who</dt><dd>One student from the team</dd><dt>When</dt><dd>From spring 2027</dd><dt>From you</dt><dd>An internship agreement and a supervisor</dd><dt>For them</dt><dd>Work experience on their own concept</dd></dl>
+          <div class="pick"><button aria-pressed="false">I'm interested</button><button aria-pressed="false">Not for us</button></div>
+        </article>
+        <article class="route">
+          <h3>Research it</h3>
+          <p class="ben">Get evidence for hospital management.</p>
+          <dl><dt>Who</dt><dd>Kadi, in her MA thesis</dd><dt>When</dt><dd>Autumn 2027 to spring 2028</dd><dt>From you</dt><dd>Three or four interviews and data access</dd><dt>For them</dt><dd>A real research partner</dd></dl>
+          <div class="pick"><button aria-pressed="false">I'm interested</button><button aria-pressed="false">Not for us</button></div>
+        </article>
+        <article class="route close">
+          <h3>Close it</h3>
+          <p class="ben">Stop here, with no hard feelings.</p>
+          <dl><dt>From you</dt><dd>Ten minutes of feedback for the next course</dd><dt>After</dt><dd>You stay on the list for future LAETUS projects</dd></dl>
+          <div class="pick"><button aria-pressed="false">Close the project</button></div>
+        </article>
+      </div>
+    </main>
+    <aside class="sum" aria-label="Your decision">
+      <h2>Your decision</h2>
+      <div class="big">27 Jan</div>
+      <dl><dt>Interested in</dt><dd id="n-picked">Pilot it</dd><dt>Seen by</dt><dd>You, lecturer, Helen</dd></dl>
+      <p>Choose one or more. Helen confirms your choice in writing after the Design Showcase.</p>
+      <div class="actions"><button class="btn primary" type="button">Send my answer</button></div>
+    </aside>
+  </div>
+</div>
+
+<script>
+/* === DATA: hours follow the EDASI model (5 teams, 8 weeks) === */
+const SETUP = {light:9, standard:9.5, deep:9.5};
+const MODS = [
+  {id:'kickoff', desc:'A three-hour visit at the start of the course. You explain the problem in your own words, walk the students through your department, and they meet the staff they are designing for.', name:'Kick-off at your department', when:'Week 1, three hours', you:'Students see your space and meet your team', them:'They learn the problem where it happens', h:{light:3,standard:4,deep:4}, weeks:[1], on:['light','standard','deep'], locked:true, meets:1},
+  {id:'checkins', desc:'Short calls with each student team every two weeks. The team shows where they are and asks their questions, and the lecturer joins every call.', name:'Check-ins, 15 minutes per team', when:'Every two weeks, online or in person', you:'You see the work as it moves, not only at milestones', them:'Answers in days, not weeks', h:{light:4.5,standard:4.5,deep:6}, weeks:{light:[2,4,6],standard:[2,4,6],deep:[2,4,6,7]}, on:['light','standard','deep'], locked:true, meets:{light:3,standard:3,deep:4}},
+  {id:'sprint', desc:"A four-hour working day at EKA. You and the students work on the problem together with one method, for example mapping a patient's day before surgery. A role card tells you the goal and what to bring.", name:'Sprint days in the room', when:'Weeks 3 and 5. A role card arrives two days before', you:'You shape the work and see how each student works', them:'Your context, live, while they build', h:{light:4.25,standard:8.5,deep:12.5}, weeks:{light:[3],standard:[3,5],deep:[3,5]}, on:['light','standard','deep'], meets:{light:1,standard:2,deep:2}, card:true},
+  {id:'halfway', desc:'The last 30 minutes of the mid-term. You tell the students and the lecturer what is working and what to change, while there is still time.', name:'Halfway talk', when:'Week 4, the last 30 minutes of the mid-term', you:'Say what is working while there is time to change it', them:'A course correction early, not at the final', h:{light:2.5,standard:2.5,deep:2.5}, weeks:[4], on:['light','standard','deep'], meets:1},
+  {id:'comentor', desc:'A specialist from your team gives the students three one-hour critiques of their work.', name:'Co-mentoring', when:'Three one-hour critiques by one of your specialists', you:'Your expertise shapes the result', them:'Feedback from a professional in the field', h:{light:0,standard:0,deep:0}, other:'5 h from a colleague', weeks:[3,5,7], on:['deep'], meets:3},
+  {id:'seat', desc:'A colleague joins three sessions to learn the methods the students use, so your team can use them after the course.', name:'Learning seat', when:'Three sessions where a colleague learns the methods', you:'Your team learns service design hands-on', them:'A partner who knows how they work', h:{light:0,standard:0,deep:0}, other:'12 h from a colleague', weeks:[2,4,6], on:['deep'], meets:3},
+  {id:'home', desc:'The final presentations happen at your department, so the people who will use the results see them first.', name:'Bring it home', when:'Week 8, final presentations at your department', you:'Your staff see the results first-hand', them:'They present to the people who will use it', h:{light:2.5,standard:2.5,deep:2.5}, weeks:[8], on:['light','standard','deep'], locked:true, meets:1},
+];
+const TODAY_IN_COURSE = 8.5;
+const COURSE_SKIP = {light:8, standard:8.5, deep:8.5}; /* set-up done before or after the course */
+let level = 'standard';
+let state = {};
+
+const pick = (v) => (Array.isArray(v) || typeof v !== 'object') ? v : v[level];
+const fmt = (n) => (Math.round(n*10)/10).toString().replace(/\.0$/,'');
+
+function setLevel(l){
+  level = l;
+  MODS.forEach(m => state[m.id] = m.on.includes(l));
+  document.querySelectorAll('.seg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.level === l));
+  render();
+}
+
+function render(){
+  let total = SETUP[level], meets = 0, on = 0, weeksOn = [];
+  const list = document.getElementById('mods');
+  list.innerHTML = '';
+  MODS.forEach(m => {
+    const isOn = state[m.id];
+    if (isOn){ total += m.h[level]; meets += pick(m.meets); on++; weeksOn.push({id:m.id, weeks:pick(m.weeks)}); }
+    const li = document.createElement('li');
+    li.className = 'mod' + (isOn ? '' : ' off');
+    li.innerHTML = `
+      ${m.locked ? `<span class="core"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Always on</span>` : `<button class="switch" role="switch" aria-checked="${isOn}" aria-label="${m.name}"></button>`}
+      <div><h3>${m.name}</h3><div class="when">${m.when}</div>
+        <div class="gives"><div><span>You get</span>${m.you}</div><div><span>Students get</span>${m.them}</div></div>
+        ${m.other ? `<div class="other">${m.other}</div>` : ''}
+        <details><summary>What happens</summary><p>${m.desc}</p></details>
+        ${m.card ? `<div class="rolecard" role="link" tabindex="0" onclick="showView('card')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3.5" width="16" height="17" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>See the role card</div>` : ''}
+      </div>
+      <div class="h">${m.h[level] ? fmt(m.h[level]) + ' h' : (isOn ? '0 h' : '')}</div>`;
+    const sw = li.querySelector('.switch');
+    if (sw) sw.addEventListener('click', () => { state[m.id] = !state[m.id]; render(); });
+    list.appendChild(li);
+  });
+  const course = total - COURSE_SKIP[level];
+  const perWeek = Math.max(0, (course - TODAY_IN_COURSE) / 8);
+  const set = (id, v) => document.getElementById(id).textContent = v;
+  set('t-total', fmt(total) + ' h'); set('s-total', fmt(total) + ' h');
+  set('t-week', fmt(perWeek) + ' h'); set('t-meet', meets); set('s-meet', meets);
+  set('s-course', fmt(course) + ' h'); set('s-mods', on + ' of ' + MODS.length);
+  set('s-level', level[0].toUpperCase() + level.slice(1));
+  const offNames = MODS.filter(m => !state[m.id]).map(m => m.name.toLowerCase());
+  const ch = document.getElementById('changes');
+  ch.textContent = level === 'light' ? `At Light you have one sprint day instead of two, and ${offNames.join(' and ')} stay off. You meet the students ${meets} times.`
+    : level === 'standard' ? `At Standard, ${offNames.join(' and ')} are off. Switch to Deep to add them with your colleagues.` : '';
+  /* dates follow the modules */
+  const show = {kickoff:state.kickoff, checkins:state.checkins, sprint:state.sprint, sprint2:state.sprint && level !== 'light', halfway:state.halfway, checkins4:state.checkins && level === 'deep', home:state.home};
+  document.querySelectorAll('#dates tr').forEach(tr => tr.classList.toggle('off', !show[tr.dataset.mod]));
+  drawLines(weeksOn);
+}
+
+document.getElementById('gloss').innerHTML = MODS.map(m => `<dt>${m.name}</dt><dd>${m.desc}</dd>`).join('');
+
+/* === SIGNATURE: the partner's line and the students' line, meeting each time they work together === */
+function drawLines(weeksOn){
+  const svg = document.getElementById('lines');
+  const x0 = 120, x1 = 740, yP = 40, yS = 116, wx = w => x0 + (w - .5) * (x1 - x0) / 8;
+  let s = `<line x1="${x0-10}" y1="${yP}" x2="${x1}" y2="${yP}" stroke="#CD64FF" stroke-width="6" stroke-linecap="round"/>
+           <line x1="${x0-10}" y1="${yS}" x2="${x1}" y2="${yS}" stroke="#000" stroke-width="6" stroke-linecap="round"/>
+           <text x="0" y="${yP+5}" font-family="var(--body)" font-size="14" font-weight="600">Dr. Liisa</text>
+           <text x="0" y="${yS+5}" font-family="var(--body)" font-size="14" font-weight="600">Students</text>`;
+  for (let w = 1; w <= 8; w++) s += `<text x="${wx(w)}" y="146" text-anchor="middle" font-family="var(--body)" font-size="12" fill="#4A4747">w${w}</text>`;
+  const marks = {};
+  weeksOn.forEach(m => m.weeks.forEach(w => { (marks[w] = marks[w] || []).push(m.id); }));
+  Object.entries(marks).forEach(([w, ids]) => {
+    ids.forEach((id, i) => {
+      const x = wx(+w) + (i - (ids.length - 1) / 2) * 14;
+      const big = ['kickoff','sprint','home','halfway'].includes(id);
+      s += `<line x1="${x}" y1="${yP}" x2="${x}" y2="${yS}" stroke="#000" stroke-width="${big ? 3.5 : 2}"/>
+            <circle cx="${x}" cy="${yP}" r="${big ? 8 : 5.5}" fill="#CD64FF" stroke="#000" stroke-width="2"/>
+            <circle cx="${x}" cy="${yS}" r="${big ? 8 : 5.5}" fill="#000"/>`;
+    });
+  });
+  svg.innerHTML = s;
+}
+
+/* === VIEWS AND TABS === */
+function showView(v){
+  ['plan','next','card'].forEach(k => document.getElementById('v-' + k).hidden = k !== v);
+  document.querySelectorAll('.tab').forEach(x => x.setAttribute('aria-selected', x.dataset.view === (v === 'card' ? 'plan' : v)));
+  window.scrollTo(0, 0);
+}
+document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => showView(t.dataset.view)));
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.classList.contains('rolecard')) showView('card'); });
+document.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => setLevel(b.dataset.level)));
+document.querySelectorAll('.route .pick').forEach(g => g.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+  const was = b.getAttribute('aria-pressed') === 'true';
+  g.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', 'false'));
+  b.setAttribute('aria-pressed', String(!was));
+  const picked = [...document.querySelectorAll('.route')].filter(r => r.querySelector('.pick button[aria-pressed="true"]') && r.querySelector('.pick button').getAttribute('aria-pressed') === 'true').map(r => r.querySelector('h3').textContent);
+  document.getElementById('n-picked').textContent = picked.length ? picked.join(', ') : 'Nothing yet';
+})));
+/* deep link for screenshots: ?level=light|standard|deep&view=next */
+const q = new URLSearchParams(location.search);
+setLevel(q.get('level') || 'standard');
+if (q.get('view')) showView(q.get('view'));
+</script>
+</body>
+</html>
